@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dinámica de conversación – Horarios docentes CELEX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F6F8;--card:#FFFFFF;--ink:#17202E;--soft:#5A6475;--line:#DDE1E8;--focus:#2F5FD0;
+  --A:#D63A3A;--Abg:#FCE9E9;--Ain:#8E1F1F;
+  --B:#2F6BD6;--Bbg:#E7EFFC;--Bin:#173E86;
+  --C:#E2A400;--Cbg:#FFF4D1;--Cin:#6E4F00;
+  --D:#7B4FC9;--Dbg:#EFE8FB;--Din:#45287D;
+  --warn:#8A5A00;--warnbg:#FFF4D1;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161D;--card:#1B212B;--ink:#EEF1F6;--soft:#A3ACBB;--line:#2D3542;--focus:#7FA4F5;
+  --Abg:#3A1D1F;--Ain:#FFB4B0;--Bbg:#1A2A45;--Bin:#AFC8FA;--Cbg:#3A2F10;--Cin:#F5D27A;--Dbg:#2B2142;--Din:#CDB6F5;
+  --warn:#F5D27A;--warnbg:#3A2F10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161D;--card:#1B212B;--ink:#EEF1F6;--soft:#A3ACBB;--line:#2D3542;--focus:#7FA4F5;
+  --Abg:#3A1D1F;--Ain:#FFB4B0;--Bbg:#1A2A45;--Bin:#AFC8FA;--Cbg:#3A2F10;--Cin:#F5D27A;--Dbg:#2B2142;--Din:#CDB6F5;--warn:#F5D27A;--warnbg:#3A2F10;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700;letter-spacing:-0.01em;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 20px}
+.stripe{display:flex;height:8px;border-radius:4px;overflow:hidden;width:120px;margin-bottom:18px}
+.stripe i{flex:1}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1}
+.sub{color:var(--soft);margin:10px 0 0;max-width:60ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:15px}
+.facts b{font-weight:700}
+.search{margin:24px 0 8px;position:relative}
+.search label{display:block;font-weight:700;margin-bottom:6px}
+.search input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--focus)}
+.sugg{list-style:none;margin:6px 0 0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:280px;overflow:auto}
+.sugg li button{all:unset;display:block;width:100%;padding:10px 12px;border-radius:8px;cursor:pointer}
+.sugg li button:hover,.sugg li button:focus-visible{background:var(--bg);outline:2px solid var(--focus)}
+.hint{color:var(--soft);font-size:14px}
+nav.tabs{display:flex;gap:8px;margin:28px 0 16px;border-bottom:1px solid var(--line)}
+nav.tabs button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px;margin-right:16px;color:var(--soft);cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.who h2{font-size:24px}
+.ghost{font:inherit;font-size:15px;background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.task{display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.rolebar{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 6px;text-align:center}
+.rolebar .big{font-family:"Bricolage Grotesque",sans-serif;font-size:44px;font-weight:700;line-height:1}
+.rolebar small{font-size:13px;margin-top:4px}
+.rolebar .cname{font-size:20px;line-height:1.1}
+.rolebar.sup{background:var(--bg);color:var(--soft)}
+.rolebar.sup .big{font-size:22px}
+.tbody{padding:14px 18px}
+.when{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;font-weight:700}
+.kind{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.kind.own{background:var(--ink);color:var(--bg)}
+.kind.sup{border:1px solid var(--ink)}
+.line{margin:6px 0 0}
+.aula{font-size:22px;font-weight:700}
+.mates{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;padding:4px 10px;border-radius:8px}
+.chip b{font-weight:700}
+.rA{background:var(--Abg);color:var(--Ain)}.rB{background:var(--Bbg);color:var(--Bin)}.rC{background:var(--Cbg);color:var(--Cin)}.rD{background:var(--Dbg);color:var(--Din)}
+.fA{background:var(--A);color:#fff}.fB{background:var(--B);color:#fff}.fC{background:var(--C);color:#2B2000}.fD{background:var(--D);color:#fff}
+.note{background:var(--warnbg);color:var(--warn);font-size:14px;padding:6px 10px;border-radius:8px;margin-top:10px}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:8px 0 24px}
+.steps h3{font-size:18px;margin-bottom:8px}
+.steps ol{margin:0;padding-left:22px}
+.steps li{margin:4px 0}
+.daypick{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.daypick button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.daypick button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.block{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.block .t{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px}
+.block .t span{display:block;font-family:inherit;font-weight:400;font-size:13px;color:var(--soft)}
+.sets{display:flex;flex-direction:column;gap:10px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.set.r4{border-left:6px solid var(--D)}
+.set head,.sethead{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:8px}
+.sethead b{color:var(--ink)}
+.gcell{display:inline-flex;flex-direction:column;min-width:120px;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.35}
+.gcell b{font-size:15px}
+.aps{font-size:13px;color:var(--soft);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+footer{color:var(--soft);font-size:14px;padding:30px 0 50px;border-top:1px solid var(--line);margin-top:30px}
+footer ul{padding-left:20px;margin:6px 0}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--soft)}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.counts label{display:flex;flex-direction:column;gap:4px;font-size:14px;padding:8px 10px;border-radius:10px;min-width:120px}
+.counts input{font:inherit;font-size:20px;font-weight:700;width:80px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.phase{margin:22px 0 6px}
+.phase h3{font-size:19px}.phase p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.room h4{margin:0 0 6px;font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+.room .row{display:flex;gap:6px;align-items:center;font-size:14px;margin:4px 0;flex-wrap:wrap}
+.room .tag{font-size:12px;color:var(--soft)}
+.room .tot{font-size:13px;color:var(--soft);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+@media print{header,nav.tabs,.steps,footer,#rotin,#rotset,label[for=rotset],.sub{display:none!important}body{background:#fff}}
+.deck{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none}
+.deck small{font-weight:400;opacity:.85}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 18px;padding:0;list-style:none}
+.plan li{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.plan b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:16px}
+.plan span{color:var(--soft);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.two>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.two h4{margin:0 0 6px;font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+.two ol{margin:0;padding-left:20px;font-size:15px}
+@media (max-width:560px){.task{grid-template-columns:72px minmax(0,1fr)}.rolebar .big{font-size:34px}.rolebar .cname{font-size:15px}.block{grid-template-columns:1fr}.gcell{min-width:0;flex:1 1 45%}}
+@media (prefers-reduced-motion:no-preference){.task{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="stripe" aria-hidden="true"><i style="background:var(--A)"></i><i style="background:var(--B)"></i><i style="background:var(--C)"></i><i style="background:var(--D)"></i></div>
+  <h1>Dinámica de conversación<br>Demostración final de inglés</h1>
+  <p class="sub">Busca tu nombre para ver a dónde ir, a qué hora y qué rol tiene cada grupo de tu set.</p>
+  <div class="facts"><span><b>Lunes 30 nov</b> y <b>martes 1 dic</b></span><span><b>70 minutos</b> desde el inicio del bloque</span><span>Sets de <b>3 o 4 grupos</b></span></div>
+  <div class="search">
+    <label for="q">Tu nombre</label>
+    <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: Vázquez Díaz Janis" aria-controls="sugg">
+    <ul id="sugg" class="sugg" hidden></ul>
+  </div>
+  <p class="hint">Puedes escribir nombre o apellido, con o sin acentos.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-me" aria-selected="true" aria-controls="view-me">Mi agenda</button>
+  <button role="tab" id="tab-all" aria-selected="false" aria-controls="view-all">Horario completo</button>
+  <button role="tab" id="tab-rot" aria-selected="false" aria-controls="view-rot">Rotaciones A2</button>
+</nav>
+
+<section id="view-me" role="tabpanel" aria-labelledby="tab-me"></section>
+<section id="view-all" role="tabpanel" aria-labelledby="tab-all" hidden>
+  <div class="legend" aria-label="Colores de rol">
+    <span class="chip fA"><b>Rojo</b></span><span class="chip fB"><b>Azul</b></span><span class="chip fC"><b>Amarillo</b></span><span class="chip fD"><b>Morado</b></span>
+  </div>
+  <div class="daypick" role="group" aria-label="Día">
+    <button data-day="Lunes 30 nov" aria-pressed="true">Lunes 30 nov</button>
+    <button data-day="Martes 1 dic" aria-pressed="false">Martes 1 dic</button>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<section id="view-rot" role="tabpanel" aria-labelledby="tab-rot" hidden>
+  <p class="sub" style="margin:0 0 14px">Al inicio, cada docente numera en su salón a los estudiantes presentes (del 1 al total). Elige tu set y escribe cuántos llegaron: las rotaciones se recalculan solas.</p>
+  <label for="rotset" style="font-weight:700;display:block;margin-bottom:6px">Set</label>
+  <select id="rotset" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></select>
+  <div id="rotin" class="counts"></div>
+  <div id="rotout"></div>
+</section>
+
+<section class="steps" aria-labelledby="h-steps">
+  <h3 id="h-steps">Qué hacer el día de la dinámica</h3>
+  <ol>
+    <li>Si tu grupo asiste ese día, estás <b>con tu grupo</b> en el salón indicado. Si no, acompañas como <b>apoyo</b> al set que te toca.</li>
+    <li>Cada salón es un <b>rol de color</b>: rojo, azul, amarillo o morado. En las presentaciones aparecen como Role A (rojo), B (azul), C (amarillo) y D (morado). Al inicio, numera a los estudiantes presentes del 1 al total y divide en <b>Mitad 1</b> (primeros números) y <b>Mitad 2</b> (el resto).</li>
+    <li>En <b>Mi agenda</b>, en cada bloque con tu grupo, abre y proyecta la presentación de tu set y sigue el plan de seis pasos. La pestaña <b>Rotaciones A2</b> te dice qué números se mueven y a qué salón.</li>
+    <li>Al terminar cada interacción, quien se movió regresa a su salón.</li>
+  </ol>
+  <ul class="plan" aria-label="Plan en seis pasos">
+    <li><b>1 · Introduction</b><span>5 min</span><br>Presenta la situación, el objetivo y el rol.</li>
+    <li><b>2 · Team roles</b><span>10 min</span><br>Cada salón discute su rol y toma notas.</li>
+    <li><b>3 · Group communication</b><span>45 min</span><br>Tres interacciones con rotación.</li>
+    <li><b>4 · Make decisions</b><span>10 min</span><br>Mesas con todos los roles.</li>
+    <li><b>5 · Delegates</b><span>5 min</span><br>Presentan las decisiones finales.</li>
+    <li><b>6 · Questions</b><span>10 min</span><br>Los docentes preguntan a mesas y delegados.</li>
+  </ul>
+  <div class="two">
+    <div><h4>Sets de 4 roles</h4><ol>
+      <li>Interacción 1: Rojo + Azul y Amarillo + Morado. Se intercambia la Mitad 2.</li>
+      <li>Interacción 2: Rojo + Amarillo y Azul + Morado. Se intercambia la Mitad 2.</li>
+      <li>Interacción 3: Rojo + Azul y Amarillo + Morado. Se intercambia la Mitad 1.</li>
+      <li>Decisión: cada rol se reparte en cuatro partes, una por salón.</li></ol></div>
+    <div><h4>Sets de 3 roles</h4><ol>
+      <li>Interacción 1: conversan Rojo + Azul (Mitad 2). Amarillo prepara una mini encuesta.</li>
+      <li>Interacción 2: conversan Rojo + Amarillo (Mitad 2). Azul prepara una tarjeta de beneficios.</li>
+      <li>Interacción 3: conversan Azul + Amarillo (Mitad 2). Rojo planea 2 talleres.</li>
+      <li>Decisión: cada rol se reparte en tres partes, una por salón.</li></ol></div>
+  </div>
+</section>
+
+<footer>
+  <b>Cambios respecto a la versión anterior</b>
+  <ul>
+    <li>El grupo P114 aparecía dos veces; queda solo el lunes 30 a las 16:00. El set del martes 16:00 con P116 y P117 queda de 2 grupos, pendiente de confirmar.</li>
+    <li>E029 (martes 08:30) pasa del aula 1203 al aula 1205, porque E031 ya usaba la 1203.</li>
+    <li>Salazar Ponce Rosalba ya no aparece como apoyo el lunes 16:00, porque ese bloque está con su grupo P114.</li>
+  </ul>
+  CELEX · Universidad del Valle de Puebla. Ante cualquier duda, consulta con la coordinación.
+</footer>
+</div>
+<script>
+const SETS=[{"day": "Lunes 30 nov", "block": "07:00", "slot": "07:00-08:30", "dyn": "07:00-08:10", "groups": [{"g": "S001", "lv": "A1", "t": "Flores Guzmán Adriana Emilia", "a": "1101", "rol": "A", "n": 20}, {"g": "S003", "lv": "A1", "t": "Luna Martínez Héctor Rubén", "a": "1102", "rol": "B", "n": 20}, {"g": "S005", "lv": "A1", "t": "Vázquez Díaz Janis", "a": "1103", "rol": "C", "n": 20}, {"g": "S008", "lv": "A1", "t": "Garcia Pablo", "a": "1104", "rol": "D", "n": 20}], "apoyo": ["Vega Rosas Luis Johany", "Sánchez Garfias Mayanit", "Ortíz Vargas Claudia", "Rugerio Ochoa Alejandro Carlos"], "id": 0, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "07:00", "slot": "07:00-08:30", "dyn": "07:00-08:10", "groups": [{"g": "S002", "lv": "A1", "t": "Andrade Parra Martha Irene", "a": "1201", "rol": "A", "n": 20}, {"g": "S004", "lv": "A1", "t": "Atenco Martínez Javier", "a": "1202", "rol": "B", "n": 21}, {"g": "S006", "lv": "A1", "t": "Arcocha Sotomayor Claudia", "a": "1203", "rol": "C", "n": 20}], "apoyo": ["Álvarez Torres Yuliana", "Alarcón Morales Samantha", "Mota Blanco Edgar", "Yáñez Torres María Flor"], "id": 1, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "08:30", "slot": "08:30-10:00", "dyn": "08:30-09:40", "groups": [{"g": "S019", "lv": "A1", "t": "Martínez Arenalde César", "a": "1101", "rol": "A", "n": 20}, {"g": "S021", "lv": "A1", "t": "Sánchez Garfias Mayanit", "a": "1102", "rol": "B", "n": 20}, {"g": "S023", "lv": "A1", "t": "Garcia Pablo", "a": "1103", "rol": "C", "n": 20}, {"g": "S025", "lv": "A1", "t": "Vega Rosas Luis Johany", "a": "1104", "rol": "D", "n": 20}], "apoyo": ["Mota Blanco Edgar", "Yáñez Torres María Flor", "Alarcón Morales Samantha"], "id": 2, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "08:30", "slot": "08:30-10:00", "dyn": "08:30-09:40", "groups": [{"g": "S018", "lv": "A1", "t": "Arcocha Sotomayor Claudia", "a": "1105", "rol": "A", "n": 18}, {"g": "S020", "lv": "A1", "t": "Luna Martínez Héctor Rubén", "a": "1106", "rol": "B", "n": 19}, {"g": "S022", "lv": "A1", "t": "Ortíz Vargas Claudia", "a": "1107", "rol": "C", "n": 20}, {"g": "S024", "lv": "A1", "t": "Andrade Parra Martha Irene", "a": "1108", "rol": "D", "n": 20}], "apoyo": ["Rosas de la Llave Karina", "Alarcón Hernández Brayan Eduardo"], "id": 3, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "08:30", "slot": "08:30-10:00", "dyn": "08:30-09:40", "groups": [{"g": "S027", "lv": "A1", "t": "Atenco Martínez Javier", "a": "1203", "rol": "A", "n": 20}, {"g": "S026", "lv": "A1", "t": "Vázquez Díaz Janis", "a": "1204", "rol": "B", "n": 20}, {"g": "S036", "lv": "A1", "t": "Flores Guzmán Adriana Emilia", "a": "1205", "rol": "C", "n": 19}], "apoyo": ["Rugerio Ochoa Alejandro Carlos", "Álvarez Torres Yuliana"], "id": 4, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "S037", "lv": "A1", "t": "Atenco Martínez Javier", "a": "1101", "rol": "A", "n": 21}, {"g": "S039", "lv": "A1", "t": "Arcocha Sotomayor Claudia", "a": "1102", "rol": "B", "n": 22}, {"g": "S041", "lv": "A1", "t": "Ortíz Vargas Claudia", "a": "1103", "rol": "C", "n": 22}, {"g": "S043", "lv": "A1", "t": "Luna Martínez Héctor Rubén", "a": "1104", "rol": "D", "n": 22}], "apoyo": ["Guzmán Osorio José Antonio", "Rosas de la Llave Karina"], "id": 5, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "S044", "lv": "A1", "t": "Hernández Moreno Daniela", "a": "1105", "rol": "A", "n": 22}, {"g": "S046", "lv": "A1", "t": "Anouska Guds Esperanza", "a": "1106", "rol": "B", "n": 23}, {"g": "S050", "lv": "A1", "t": "Andrade Parra Martha Irene", "a": "1107", "rol": "C", "n": 22}, {"g": "S045", "lv": "A1", "t": "Garcia Pablo", "a": "1108", "rol": "D", "n": 22}], "apoyo": ["Yáñez Torres María Flor", "Rugerio Ochoa Alejandro Carlos"], "id": 6, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "S038", "lv": "A1", "t": "Martínez Arenalde César", "a": "1201", "rol": "A", "n": 22}, {"g": "S040", "lv": "A1", "t": "Vega Rosas Luis Johany", "a": "1202", "rol": "B", "n": 21}, {"g": "S042", "lv": "A1", "t": "Sánchez Garfias Mayanit", "a": "1203", "rol": "C", "n": 22}], "apoyo": ["Álvarez Torres Yuliana", "Alarcón Morales Samantha"], "id": 7, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "X055", "lv": "A1 Chino", "t": "Escalona Méndez Berenice", "a": "1301", "rol": "A", "n": 9}], "apoyo": [], "id": 8, "special": "Grupo de chino: trabaja solo con 4 roles internos", "lv": "A1 Chino", "a2": false}, {"day": "Lunes 30 nov", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "S057", "lv": "A1", "t": "Gutiérrez Ramos Harold Eliu", "a": "1101", "rol": "A", "n": 21}, {"g": "S059", "lv": "A1", "t": "Castillo Soto Astrid", "a": "1102", "rol": "B", "n": 21}, {"g": "S061", "lv": "A1", "t": "Martínez Arenalde César", "a": "1103", "rol": "C", "n": 21}, {"g": "S063", "lv": "A1", "t": "Flores Monroy Bruno", "a": "1104", "rol": "D", "n": 21}], "apoyo": ["Sandoval Román Brenda Mariana", "Anouska Guds Esperanza", "Guzmán Osorio José Antonio", "Vázquez Contreras Diana Fernanda"], "id": 9, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "S065", "lv": "A1", "t": "Hernández Moreno Daniela", "a": "1201", "rol": "A", "n": 21}, {"g": "X074", "lv": "A1", "t": "Jiménez Flores Vanessa", "a": "1202", "rol": "B", "n": 21}, {"g": "S056", "lv": "A1", "t": "Vázquez Díaz Janis", "a": "1203", "rol": "C", "n": 21}], "apoyo": ["Alarcón Hernández Brayan Eduardo", "Cossio Chavero Diana Claudia", "Xicotencatl Díaz Diana"], "id": 10, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "S060", "lv": "A1", "t": "Martínezbuenabad Chavarín Nicole", "a": "1206", "rol": "A", "n": 21}, {"g": "S062", "lv": "A1", "t": "González Sandoval Zaira María", "a": "1207", "rol": "B", "n": 21}, {"g": "S064", "lv": "A1", "t": "Montebello Correa Mar", "a": "1208", "rol": "C", "n": 21}], "apoyo": ["Escalona Méndez Berenice", "Pérez Cortés Yulissa"], "id": 11, "lv": "A1", "a2": false}, {"day": "Lunes 30 nov", "block": "14:30", "slot": "14:30-16:00", "dyn": "14:30-15:40", "groups": [{"g": "S093", "lv": "A1", "t": "Montebello Correa Mar", "a": "5102", "rol": "A", "n": 12}, {"g": "X108", "lv": "A1", "t": "Gutiérrez Ramos Harold Eliu", "a": "5103", "rol": "B", "n": 10}, {"g": "E095", "lv": "A2", "t": "Xicotencatl Díaz Diana", "a": "5104", "rol": "C", "n": 17}], "apoyo": ["García Solís Paola", "Vázquez Manzano Cesar Gibran"], "id": 12, "lv": "A1/A2", "a2": true}, {"day": "Lunes 30 nov", "block": "14:30", "slot": "14:30-16:00", "dyn": "14:30-15:40", "groups": [{"g": "E094", "lv": "A2", "t": "Alarcón Hernández Brayan Eduardo", "a": "5202", "rol": "A", "n": 18}, {"g": "E096", "lv": "A2", "t": "Cossio Chavero Diana Claudia", "a": "5203", "rol": "B", "n": 18}, {"g": "P101", "lv": "B1", "t": "García Sánchez Sergio", "a": "5204", "rol": "C", "n": 16}, {"g": "P099", "lv": "B1", "t": "Escalona Méndez Berenice", "a": "5205", "rol": "D", "n": 18}], "apoyo": ["Sandoval Román Brenda Mariana", "Palacios Castillo Olivia Janneth", "Pérez Cortés Yulissa", "Rivera González Rosalba"], "id": 13, "lv": "A2/B1", "a2": true}, {"day": "Lunes 30 nov", "block": "16:00", "slot": "16:00-17:30", "dyn": "16:00-17:10", "groups": [{"g": "S109", "lv": "A1", "t": "Vázquez Díaz Janis", "a": "5103", "rol": "A", "n": 14}, {"g": "E110", "lv": "A2", "t": "Palacios Castillo Olivia Janneth", "a": "5105", "rol": "B", "n": 19}, {"g": "E112", "lv": "A2", "t": "Durana Hernández Guadalupe", "a": "5106", "rol": "C", "n": 19}, {"g": "E111", "lv": "A2", "t": "Padilla Villaseñor María Alejandra", "a": "5107", "rol": "D", "n": 17}], "apoyo": ["Rodríguez Fernández Alejandro", "Serrano Hernández Miriam", "Contreras Rodríguez Citlali Abigail"], "id": 14, "lv": "A1/A2", "a2": true}, {"day": "Lunes 30 nov", "block": "16:00", "slot": "16:00-17:30", "dyn": "16:00-17:10", "groups": [{"g": "P113", "lv": "B1", "t": "Ruíz González Miguel Ángel", "a": "5202", "rol": "A", "n": 19}, {"g": "P115", "lv": "B1", "t": "García Solís Paola", "a": "5203", "rol": "B", "n": 19}, {"g": "P114", "lv": "B1", "t": "Salazar Ponce Rosalba", "a": "5204", "rol": "C", "n": 19}], "apoyo": ["González Sandoval Zaira María", "Díaz Felipe Víctor Octavio"], "id": 15, "lv": "B1", "a2": false}, {"day": "Lunes 30 nov", "block": "17:40", "slot": "17:40-19:10", "dyn": "17:40-18:50", "groups": [{"g": "E121", "lv": "A2", "t": "Zurita Juárez Araceli", "a": "5102", "rol": "A", "n": 21}, {"g": "E123", "lv": "A2", "t": "Durana Hernández Guadalupe", "a": "5103", "rol": "B", "n": 22}, {"g": "E122", "lv": "A2", "t": "Aponte Babines Bertha María", "a": "5104", "rol": "C", "n": 21}], "apoyo": ["González Sandoval Zaira María", "García Solís Paola"], "id": 16, "lv": "A2", "a2": true}, {"day": "Lunes 30 nov", "block": "17:40", "slot": "17:40-19:10", "dyn": "17:40-18:50", "groups": [{"g": "E124", "lv": "A2", "t": "Padilla Villaseñor María Alejandra", "a": "5105", "rol": "A", "n": 21}, {"g": "E125", "lv": "A2", "t": "Palacios Castillo Olivia Janneth", "a": "5106", "rol": "B", "n": 21}, {"g": "P126", "lv": "B1", "t": "Serrano Hernández Miriam", "a": "5107", "rol": "C", "n": 21}], "apoyo": ["Salazar Ponce Rosalba", "Rodríguez Fernández Alejandro"], "id": 17, "lv": "A2/B1", "a2": true}, {"day": "Lunes 30 nov", "block": "17:40", "slot": "17:40-19:10", "dyn": "17:40-18:50", "groups": [{"g": "P127", "lv": "B1", "t": "Rivera González Rosalba", "a": "5205", "rol": "A", "n": 21}, {"g": "P128", "lv": "B1", "t": "Ruíz González Miguel Ángel", "a": "5206", "rol": "B", "n": 21}, {"g": "P129", "lv": "B1", "t": "Vázquez Contreras Diana Fernanda", "a": "5207", "rol": "C", "n": 21}, {"g": "P130", "lv": "B1", "t": "Cabrera Rodríguez Jenaro", "a": "5208", "rol": "D", "n": 20}], "apoyo": ["Figueroa Alvear Vivian Iveth", "Díaz Felipe Víctor Octavio", "Contreras Rodríguez Citlali Abigail"], "id": 18, "lv": "B1", "a2": false}, {"day": "Martes 1 dic", "block": "07:00", "slot": "07:00-08:30", "dyn": "07:00-08:10", "groups": [{"g": "S010", "lv": "A1", "t": "Vega Rosas Luis Johany", "a": "1207", "rol": "A", "n": 20}, {"g": "S014", "lv": "A1", "t": "Sánchez Garfias Mayanit", "a": "1208", "rol": "B", "n": 20}, {"g": "S009", "lv": "A1", "t": "Ortíz Vargas Claudia", "a": "1210", "rol": "C", "n": 21}], "apoyo": ["Luna Martínez Héctor Rubén", "Vázquez Díaz Janis"], "id": 19, "lv": "A1", "a2": false}, {"day": "Martes 1 dic", "block": "07:00", "slot": "07:00-08:30", "dyn": "07:00-08:10", "groups": [{"g": "P015", "lv": "B1", "t": "Rugerio Ochoa Alejandro Carlos", "a": "1101", "rol": "A", "n": 19}, {"g": "P016", "lv": "B1", "t": "Álvarez Torres Yuliana", "a": "1102", "rol": "B", "n": 20}, {"g": "I017", "lv": "B1+", "t": "Alarcón Morales Samantha", "a": "1103", "rol": "C", "n": 20}], "apoyo": ["Garcia Pablo", "Arcocha Sotomayor Claudia", "Atenco Martínez Javier"], "id": 20, "lv": "B1/B1+", "a2": false}, {"day": "Martes 1 dic", "block": "07:00", "slot": "07:00-08:30", "dyn": "07:00-08:10", "groups": [{"g": "E012", "lv": "A2", "t": "Zurita Juárez Araceli", "a": "1201", "rol": "A", "n": 18}, {"g": "E013", "lv": "A2", "t": "Yáñez Torres María Flor", "a": "1202", "rol": "B", "n": 19}, {"g": "E011", "lv": "A2", "t": "Mota Blanco Edgar", "a": "1203", "rol": "C", "n": 17}], "apoyo": ["Andrade Parra Martha Irene", "Flores Guzmán Adriana Emilia"], "id": 21, "lv": "A2", "a2": true}, {"day": "Martes 1 dic", "block": "08:30", "slot": "08:30-10:00", "dyn": "08:30-09:40", "groups": [{"g": "E030", "lv": "A2", "t": "Mota Blanco Edgar", "a": "1202", "rol": "A", "n": 18}, {"g": "E031", "lv": "A2", "t": "Yáñez Torres María Flor", "a": "1203", "rol": "B", "n": 18}, {"g": "E029", "lv": "A2", "t": "Rosas de la Llave Karina", "a": "1205", "rol": "C", "n": 19}, {"g": "E032", "lv": "A2", "t": "Alarcón Hernández Brayan Eduardo", "a": "1204", "rol": "D", "n": 19}], "apoyo": ["Martínez Arenalde César", "Garcia Pablo", "Vega Rosas Luis Johany", "Luna Martínez Héctor Rubén", "Sánchez Garfias Mayanit"], "id": 22, "lv": "A2", "note": "Corregido: E029 pasa al aula 1205.", "a2": true}, {"day": "Martes 1 dic", "block": "08:30", "slot": "08:30-10:00", "dyn": "08:30-09:40", "groups": [{"g": "P033", "lv": "B1", "t": "Rugerio Ochoa Alejandro Carlos", "a": "1207", "rol": "A", "n": 16}, {"g": "P034", "lv": "B1", "t": "Álvarez Torres Yuliana", "a": "1208", "rol": "B", "n": 16}, {"g": "I035", "lv": "B1+", "t": "Alarcón Morales Samantha", "a": "1210", "rol": "C", "n": 19}], "apoyo": ["Arcocha Sotomayor Claudia", "Vázquez Díaz Janis", "Andrade Parra Martha Irene", "Atenco Martínez Javier", "Flores Guzmán Adriana Emilia"], "id": 23, "lv": "B1/B1+", "a2": false}, {"day": "Martes 1 dic", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "E047", "lv": "A2", "t": "Rosas de la Llave Karina", "a": "1202", "rol": "A", "n": 19}, {"g": "E048", "lv": "A2", "t": "Guzmán Osorio José Antonio", "a": "1203", "rol": "B", "n": 19}, {"g": "E049", "lv": "A2", "t": "Yáñez Torres María Flor", "a": "1204", "rol": "C", "n": 20}], "apoyo": ["Atenco Martínez Javier", "Arcocha Sotomayor Claudia", "Ortíz Vargas Claudia", "Luna Martínez Héctor Rubén", "Hernández Moreno Daniela", "Sánchez Garfias Mayanit"], "id": 24, "lv": "A2", "a2": true}, {"day": "Martes 1 dic", "block": "10:00", "slot": "10:00-11:30", "dyn": "10:00-11:10", "groups": [{"g": "P051", "lv": "B1", "t": "Rugerio Ochoa Alejandro Carlos", "a": "1206", "rol": "A", "n": 15}, {"g": "P052", "lv": "B1", "t": "Álvarez Torres Yuliana", "a": "1207", "rol": "B", "n": 14}, {"g": "I053", "lv": "B1+", "t": "Alarcón Morales Samantha", "a": "1208", "rol": "C", "n": 19}], "apoyo": ["Anouska Guds Esperanza", "Andrade Parra Martha Irene", "Garcia Pablo", "Martínez Arenalde César", "Vega Rosas Luis Johany"], "id": 25, "lv": "B1/B1+", "a2": false}, {"day": "Martes 1 dic", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "S058", "lv": "A1", "t": "Sandoval Román Brenda Mariana", "a": "1101", "rol": "A", "n": 20}, {"g": "S066", "lv": "A1", "t": "Anouska Guds Esperanza", "a": "1102", "rol": "B", "n": 21}, {"g": "E068", "lv": "A2", "t": "Guzmán Osorio José Antonio", "a": "1103", "rol": "C", "n": 16}], "apoyo": ["Gutiérrez Ramos Harold Eliu", "Castillo Soto Astrid", "Vázquez Díaz Janis", "Martínez Arenalde César"], "id": 26, "lv": "A1/A2", "a2": true}, {"day": "Martes 1 dic", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "E067", "lv": "A2", "t": "Alarcón Hernández Brayan Eduardo", "a": "1201", "rol": "A", "n": 16}, {"g": "E069", "lv": "A2", "t": "Cossio Chavero Diana Claudia", "a": "1202", "rol": "B", "n": 16}, {"g": "E070", "lv": "A2", "t": "Xicotencatl Díaz Diana", "a": "1203", "rol": "C", "n": 15}], "apoyo": ["Flores Monroy Bruno", "Hernández Moreno Daniela", "Jiménez Flores Vanessa"], "id": 27, "lv": "A2", "a2": true}, {"day": "Martes 1 dic", "block": "11:30", "slot": "11:30-13:00", "dyn": "11:30-12:40", "groups": [{"g": "P071", "lv": "B1", "t": "Escalona Méndez Berenice", "a": "1206", "rol": "A", "n": 16}, {"g": "P072", "lv": "B1", "t": "Vázquez Contreras Diana Fernanda", "a": "1207", "rol": "B", "n": 17}, {"g": "I073", "lv": "B1+", "t": "Pérez Cortés Yulissa", "a": "1208", "rol": "C", "n": 21}], "apoyo": ["Martínezbuenabad Chavarín Nicole", "González Sandoval Zaira María", "Montebello Correa Mar"], "id": 28, "lv": "B1/B1+", "a2": false}, {"day": "Martes 1 dic", "block": "14:30", "slot": "14:30-16:00", "dyn": "14:30-15:40", "groups": [{"g": "P098", "lv": "B1", "t": "García Solís Paola", "a": "5102", "rol": "A", "n": 18}, {"g": "P100", "lv": "B1", "t": "Vázquez Manzano Cesar Gibran", "a": "5103", "rol": "B", "n": 17}, {"g": "P106", "lv": "B1", "t": "Palacios Castillo Olivia Janneth", "a": "5104", "rol": "C", "n": 19}, {"g": "P097", "lv": "B1", "t": "Rodríguez Fernández Alejandro", "a": "5105", "rol": "D", "n": 20}], "apoyo": ["Montebello Correa Mar", "Escalona Méndez Berenice", "Xicotencatl Díaz Diana", "Alarcón Hernández Brayan Eduardo"], "id": 29, "lv": "B1", "a2": false}, {"day": "Martes 1 dic", "block": "14:30", "slot": "14:30-16:00", "dyn": "14:30-15:40", "groups": [{"g": "I102", "lv": "B1+", "t": "Sandoval Román Brenda Mariana", "a": "5202", "rol": "A", "n": 16}, {"g": "I103", "lv": "B1+", "t": "Pérez Cortés Yulissa", "a": "5203", "rol": "B", "n": 17}, {"g": "U104", "lv": "B2", "t": "Rivera González Rosalba", "a": "5204", "rol": "C", "n": 19}], "apoyo": ["Cossio Chavero Diana Claudia", "García Sánchez Sergio", "Gutiérrez Ramos Harold Eliu"], "id": 30, "lv": "B1+/B2", "a2": false}, {"day": "Martes 1 dic", "block": "16:00", "slot": "16:00-17:30", "dyn": "16:00-17:10", "groups": [{"g": "P116", "lv": "B1", "t": "Rodríguez Fernández Alejandro", "a": "5104", "rol": "A", "n": 20}, {"g": "P117", "lv": "B1", "t": "Serrano Hernández Miriam", "a": "5105", "rol": "B", "n": 20}], "apoyo": ["Palacios Castillo Olivia Janneth", "Durana Hernández Guadalupe", "Vázquez Díaz Janis", "Padilla Villaseñor María Alejandra"], "id": 31, "lv": "B1", "note": "Set de 2 grupos tras quitar el P114 duplicado. Pendiente de confirmar.", "a2": false}, {"day": "Martes 1 dic", "block": "16:00", "slot": "16:00-17:30", "dyn": "16:00-17:10", "groups": [{"g": "I118", "lv": "B1+", "t": "González Sandoval Zaira María", "a": "5202", "rol": "A", "n": 15}, {"g": "I119", "lv": "B1+", "t": "Contreras Rodríguez Citlali Abigail", "a": "5203", "rol": "B", "n": 14}, {"g": "U120", "lv": "B2", "t": "Díaz Felipe Víctor Octavio", "a": "5204", "rol": "C", "n": 20}], "apoyo": ["Ruíz González Miguel Ángel", "García Solís Paola", "Salazar Ponce Rosalba"], "id": 32, "lv": "B1+/B2", "a2": false}, {"day": "Martes 1 dic", "block": "17:40", "slot": "17:40-19:10", "dyn": "17:40-18:50", "groups": [{"g": "P131", "lv": "B1", "t": "Salazar Ponce Rosalba", "a": "5105", "rol": "A", "n": 21}, {"g": "P132", "lv": "B1", "t": "Rodríguez Fernández Alejandro", "a": "5106", "rol": "B", "n": 20}, {"g": "P133", "lv": "B1", "t": "García Solís Paola", "a": "5107", "rol": "C", "n": 20}], "apoyo": ["Padilla Villaseñor María Alejandra", "Palacios Castillo Olivia Janneth", "Serrano Hernández Miriam"], "id": 33, "lv": "B1", "a2": false}, {"day": "Martes 1 dic", "block": "17:40", "slot": "17:40-19:10", "dyn": "17:40-18:50", "groups": [{"g": "I134", "lv": "B1+", "t": "González Sandoval Zaira María", "a": "5205", "rol": "A", "n": 16}, {"g": "I135", "lv": "B1+", "t": "Contreras Rodríguez Citlali Abigail", "a": "5206", "rol": "B", "n": 16}, {"g": "I136", "lv": "B1+", "t": "Figueroa Alvear Vivian Iveth", "a": "5207", "rol": "C", "n": 16}, {"g": "U137", "lv": "B2", "t": "Díaz Felipe Víctor Octavio", "a": "5208", "rol": "D", "n": 20}], "apoyo": ["Vázquez Contreras Diana Fernanda", "Cabrera Rodríguez Jenaro", "Rivera González Rosalba"], "id": 34, "lv": "B1+/B2", "a2": false}];
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const CN={A:"Rojo",B:"Azul",C:"Amarillo",D:"Morado"};
+const DECKS={"A1-3":"https://www.canva.com/d/2C3jQar_XX-BEU7","A1-4":"https://www.canva.com/d/umXwQoAuyXqA2n-","A2-3":"https://www.canva.com/d/SIAX3vcWOHYdOj0","A2-4":"https://www.canva.com/d/Oy8fOQzfojI3zjw","B1-3":"https://www.canva.com/d/snYzHqKafk3omWf","B1-4":"https://www.canva.com/d/tLssADY4XdT-1ty","B1+-4":"https://www.canva.com/d/0ptzEYhu3_uPOk4","B1+-3":"https://www.canva.com/d/0ptzEYhu3_uPOk4"};
+const DECKNOTE={"B1+-3":"La presentación B1+ es de 4 roles: en este set usen solo los roles rojo, azul y amarillo (A, B y C)."};
+const LVORD=["A1","A2","B1","B1+","B2"];
+function levelOf(s){const c={};s.groups.forEach(g=>{const l=g.lv.replace(/\.\d+$/,"");c[l]=(c[l]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a]||LVORD.indexOf(a)-LVORD.indexOf(b))[0]}
+function deckLink(s){if(s.special)return "";const k=s.groups.length>=4?4:3;const lv=levelOf(s);const mixed=s.groups.some(g=>g.lv!==s.groups[0].lv);const url=DECKS[lv+"-"+k];
+ if(!url)return `<div class="note">Presentación ${lv} · ${k} roles: aún no está en Canva. Consulta con la coordinación.</div>`;
+ const dn=DECKNOTE[lv+"-"+k];
+ return `<a class="deck" href="${url}" target="_blank" rel="noopener">Abrir presentación ${lv} · ${k} roles${mixed?" <small>(set de niveles mixtos: confirma)</small>":""}</a>${dn?`<div class="note">${dn}</div>`:""}`}
+const agenda={};
+SETS.forEach(s=>{
+  s.groups.forEach(g=>{(agenda[g.t]=agenda[g.t]||[]).push({s,kind:"own",g})});
+  s.apoyo.forEach(n=>{(agenda[n]=agenda[n]||[]).push({s,kind:"sup"})});
+});
+const NAMES=Object.keys(agenda).sort((a,b)=>a.localeCompare(b,"es"));
+const BYSLUG=Object.fromEntries(NAMES.map(n=>[slug(n),n]));
+const dayOrder={"Lunes 30 nov":0,"Martes 1 dic":1};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chips=s=>s.groups.map(g=>`<span class="chip r${s.special?'D':g.rol}"><b>${s.special?'':CN[g.rol]+' · '}${esc(g.g)}</b> aula ${esc(g.a)}</span>`).join("");
+
+function renderMe(name){
+  const v=document.getElementById("view-me");
+  if(!name){v.innerHTML=`<div class="empty">Escribe tu nombre arriba y elige tu nombre de la lista. Verás aquí cada bloque en el que participas.</div>`;return}
+  const items=agenda[name].slice().sort((a,b)=>dayOrder[a.s.day]-dayOrder[b.s.day]||a.s.block.localeCompare(b.s.block));
+  let h=`<div class="who"><h2>${esc(name)}</h2><button class="ghost" id="clear">Buscar a otra persona</button></div>`;
+  items.forEach(it=>{
+    const s=it.s,own=it.kind==="own";
+    const n=s.groups.length;
+    const bar=own?(s.special?`<div class="rolebar fD"><span class="big">4</span><small>roles internos</small></div>`:`<div class="rolebar f${it.g.rol}"><span class="big cname">${CN[it.g.rol]}</span><small>tu rol</small></div>`)
+                 :`<div class="rolebar sup"><span class="big">Apoyo</span></div>`;
+    const where=own?`<p class="line">Tu grupo <b>${esc(it.g.g)}</b> (${esc(it.g.lv)}) · <span class="aula">Aula ${esc(it.g.a)}</span></p>`
+                   :`<p class="line">Acompañas al set de ${n} grupos (${esc(s.lv)}) · <span class="aula">Aula ${esc(s.groups[0].a)}${n>1?'–'+esc(s.groups[n-1].a):''}</span></p>`;
+    h+=`<article class="task">${bar}<div class="tbody">
+      <div><span class="when">${esc(s.day)}, ${esc(s.dyn)}</span><span class="kind ${own?'own':'sup'}">${own?'Con tu grupo':'Apoyo'}</span></div>
+      ${where}
+      <div class="mates" aria-label="Grupos del set">${chips(s)}</div>
+      ${s.special?`<div class="note">${esc(s.special)}</div>`:''}
+      ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+      ${own?deckLink(s):''}
+    </div></article>`;
+  });
+  v.innerHTML=h;
+  document.getElementById("clear").onclick=()=>{setName(null);const q=document.getElementById("q");q.value="";q.focus()};
+}
+
+function renderAll(day){
+  const blocks={};
+  SETS.filter(s=>s.day===day).forEach(s=>{(blocks[s.block]=blocks[s.block]||[]).push(s)});
+  let h="";
+  Object.keys(blocks).sort().forEach(b=>{
+    const ss=blocks[b];
+    h+=`<div class="block"><div class="t">${esc(ss[0].dyn)}<span>bloque ${esc(ss[0].slot)}</span></div><div class="sets">`;
+    ss.forEach(s=>{
+      const n=s.groups.length;
+      h+=`<div class="set ${n===4&&!s.special?'r4':''}"><div class="sethead"><b>${s.special?'Grupo de chino':n+' grupos'}</b><span>${esc(s.lv)}</span></div><div class="mates">`;
+      s.groups.forEach(g=>{h+=`<span class="gcell r${s.special?'D':g.rol}"><b>${s.special?'':CN[g.rol]+' · '}${esc(g.g)} · ${esc(g.a)}</b>${esc(g.t)}</span>`});
+      h+=`</div>${s.apoyo.length?`<div class="aps">Apoyo: ${s.apoyo.map(esc).join(", ")}</div>`:''}${s.note?`<div class="note">${esc(s.note)}</div>`:''}</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById("grid").innerHTML=h;
+}
+
+let current=null;
+function setName(n){
+  current=n;renderMe(n);
+  try{n?localStorage.setItem("celex-docente",n):localStorage.removeItem("celex-docente")}catch(e){}
+  const want=n?slug(n):"";
+  if(location.hash.slice(1)!==want){ if(want) location.hash=want; else history.replaceState(null,"",location.pathname+location.search) }
+}
+const q=document.getElementById("q"),sugg=document.getElementById("sugg");
+q.addEventListener("input",()=>{
+  const t=norm(q.value.trim());
+  if(t.length<2){sugg.hidden=true;sugg.innerHTML="";return}
+  const parts=t.split(/\s+/);
+  const m=NAMES.filter(n=>{const x=norm(n);return parts.every(p=>x.includes(p))}).slice(0,12);
+  sugg.innerHTML=m.length?m.map(n=>`<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join(""):`<li style="padding:10px 12px;color:var(--soft)">No hay coincidencias. Revisa la ortografía o prueba solo con un apellido.</li>`;
+  sugg.hidden=false;
+});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=sugg.querySelector("button");if(b){b.click();e.preventDefault()}}if(e.key==="ArrowDown"){const b=sugg.querySelector("button");if(b){b.focus();e.preventDefault()}}});
+sugg.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;q.value=b.dataset.n;sugg.hidden=true;showTab("me");setName(b.dataset.n)});
+function showTab(w){
+  ["me","all","rot"].forEach(x=>{document.getElementById("tab-"+x).setAttribute("aria-selected",x===w);document.getElementById("view-"+x).hidden=x!==w});
+}
+document.getElementById("tab-me").onclick=()=>showTab("me");
+document.getElementById("tab-all").onclick=()=>showTab("all");
+document.getElementById("tab-rot").onclick=()=>showTab("rot");
+document.querySelectorAll(".daypick button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".daypick button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderAll(b.dataset.day)});
+
+const ROLES4=["Mindfulness Coach","Art Instructor","Fitness Trainer","Student Representative"];
+const ROLES3=["Art Instructor","Fitness Trainer","Student Representative"];
+const L="ABCD";const LN=r=>CN[L[r]];
+const rng=(a,b)=>a>b?"—":(a===b?`${a}`:`${a}–${b}`);
+function halves(n){const h=Math.ceil(n/2);return[[1,h],[h+1,n]]}
+function parts(n,k){const out=[];let s=1;for(let i=0;i<k;i++){const size=Math.floor(n/k)+(i<n%k?1:0);out.push([s,s+size-1]);s+=size}return out}
+const rotSets=SETS.filter(s=>s.a2&&!s.special&&s.groups.length>=3);
+const sel=document.getElementById("rotset");
+sel.innerHTML=rotSets.map((s,i)=>`<option value="${i}">${esc(s.day)}, ${esc(s.dyn)} · ${s.groups.length} roles · ${s.groups.map(g=>g.g).join(", ")}</option>`).join("");
+let counts=[];
+function rotInputs(){const s=rotSets[+sel.value];counts=s.groups.map(g=>g.n||16);
+ document.getElementById("rotin").innerHTML=s.groups.map((g,i)=>`<label class="r${g.rol}">${CN[g.rol]} · ${esc(g.g)} · salón ${esc(g.a)}<span>Presentes</span><input type="number" min="2" max="45" step="1" value="${counts[i]}" data-i="${i}" aria-label="Estudiantes presentes en ${esc(g.g)}"></label>`).join("");
+ document.querySelectorAll("#rotin input").forEach(inp=>inp.oninput=()=>{const v=Math.round(+inp.value);if(v>=2&&v<=45){counts[+inp.dataset.i]=v;rotRender()}});
+ rotRender()}
+function chip(r,a,b,txt){return `<div class="row"><span class="chip r${L[r]}"><b>${LN(r)} ${rng(a,b)}</b></span><span class="tag">${txt}</span></div>`}
+function rotRender(){
+ const s=rotSets[+sel.value],k=s.groups.length,rooms=s.groups.map(g=>g.a);
+ const H=counts.map(halves);
+ const names=k===4?ROLES4:ROLES3;
+ const mixed=s.groups.some(g=>g.lv!=="A2");
+ let h=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
+ if(mixed)h+=`<div class="note">Set con niveles mixtos (${esc(s.lv)}). Confirma qué presentación usa.</div>`;
+ h+=`<div class="phase"><h3>Inicio · pasos 1 y 2</h3><p>Todos en su salón. Mitad 1 = primeros números; Mitad 2 = el resto.</p></div><div class="rooms">`;
+ s.groups.forEach((g,i)=>{h+=`<div class="room"><h4>Salón ${esc(g.a)}</h4>${chip(i,1,counts[i],"todo el salón")}<div class="tot">Mitad 1: ${rng(...H[i][0])} · Mitad 2: ${rng(...H[i][1])}</div></div>`});
+ h+=`</div>`;
+ let phases;
+ if(k===4){
+  const sw=(pairs,m)=>{const src={};pairs.forEach(([x,y])=>{src[x]=y;src[y]=x});return [0,1,2,3].map(r=>({stay:[r,...H[r][1-m]],come:[src[r],...H[src[r]][m]],go:[r,...H[r][m],src[r]]}))};
+  phases=[["Interacción 1 · Explore ideas","Rojo + Azul y Amarillo + Morado. Se mueve la Mitad 2.",sw([[0,1],[2,3]],1)],
+          ["Interacción 2 · Discuss the benefits","Rojo + Amarillo y Azul + Morado. Se mueve la Mitad 2.",sw([[0,2],[1,3]],1)],
+          ["Interacción 3 · Plan the activities","Rojo + Azul y Amarillo + Morado. Ahora se mueve la Mitad 1, para cambiar de compañeros.",sw([[0,1],[2,3]],0)]];
+ }else{
+  const P3=["Plan de 2 talleres creativos: espacio, materiales, horario y frecuencia. Lo presentan en la decisión final.","Tarjeta de beneficios: 3 actividades físicas y cómo reducen el estrés y mejoran el ánimo. La usan en la Interacción 3.","Mini encuesta: 5 preguntas sobre lo que necesitan los estudiantes y su top 3 de intereses. La usan en la Interacción 2."];
+  const pr=(a,b,p)=>[0,1,2].map(r=>r===p?{prep:P3[p]}:(r===a?{stay:[a,...H[a][0]],come:[b,...H[b][1]],go:[a,...H[a][1],b]}:{stay:[b,...H[b][0]],come:[a,...H[a][1]],go:[b,...H[b][1],a]}));
+  phases=[["Interacción 1 · Explore ideas","Conversan Rojo + Azul: se intercambia la Mitad 2. Amarillo se queda completo y prepara.",pr(0,1,2)],
+          ["Interacción 2 · Discuss the benefits","Conversan Rojo + Amarillo: se intercambia la Mitad 2. Azul se queda completo y prepara.",pr(0,2,1)],
+          ["Interacción 3 · Plan the activities","Conversan Azul + Amarillo: se intercambia la Mitad 2. Rojo se queda completo y prepara.",pr(1,2,0)]];
+ }
+ phases.forEach(([t,d,rs])=>{
+  h+=`<div class="phase"><h3>${t}</h3><p>${d} Al terminar, cada quien regresa a su salón.</p></div><div class="rooms">`;
+  rs.forEach((x,i)=>{if(x.prep){h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(i,1,counts[i],"todo el rol se queda")}<div class="note">Estación de preparación: ${esc(x.prep)}</div><div class="tot">Total aquí: ${counts[i]}</div></div>`;return}const n=(x.stay[2]-x.stay[1]+1)+(x.come[2]-x.come[1]+1);
+   h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(x.stay[0],x.stay[1],x.stay[2],"se quedan")}${chip(x.come[0],x.come[1],x.come[2],"llegan del salón "+esc(rooms[x.come[0]]))}<div class="tot">Salen: ${LN(i)} ${rng(x.go[1],x.go[2])} → salón ${esc(rooms[x.go[3]])} · Total aquí: ${n}</div></div>`});
+  h+=`</div>`});
+ const P=counts.map(n=>parts(n,k));
+ h+=`<div class="phase"><h3>Decisión final · todos los roles</h3><p>Cada salón recibe una parte de cada rol y forma mesas mixtas. Delegados y preguntas en ese mismo salón.</p></div><div class="rooms">`;
+ rooms.forEach((a,i)=>{let tot=0;h+=`<div class="room"><h4>Salón ${esc(a)}</h4>`;
+  for(let r=0;r<k;r++){const[p,q]=P[r][i];tot+=Math.max(0,q-p+1);h+=chip(r,p,q,r===i?"se quedan":"llegan")}
+  h+=`<div class="tot">Total aquí: ${tot}</div></div>`});
+ h+=`</div>`;
+ if(k===3)h+=`<div class="note" style="margin-top:14px">En los tríos, cada par de roles conversa una sola vez y el rol que prepara usa su producto en la ronda siguiente.</div>`;
+ h+=`<p style="margin-top:16px"><button class="ghost" onclick="window.print()">Imprimir esta rotación</button></p>`;
+ document.getElementById("rotout").innerHTML=h}
+sel.onchange=rotInputs;rotInputs();
+renderAll("Lunes 30 nov");
+function fromHash(){const h=location.hash.slice(1);if(h&&BYSLUG[h]){q.value=BYSLUG[h];showTab("me");current=BYSLUG[h];renderMe(current);return true}return false}
+window.addEventListener("hashchange",fromHash);
+if(!fromHash()){let saved=null;try{saved=localStorage.getItem("celex-docente")}catch(e){}if(saved&&agenda[saved]){q.value=saved;current=saved;renderMe(saved)}else renderMe(null)}
+</script>
+</body>
+</html>
