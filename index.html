@@ -205,14 +205,14 @@ const SETS=[{"day": "Lunes 30 nov", "block": "07:00", "slot": "07:00-08:30", "dy
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const CN={A:"Rojo",B:"Azul",C:"Amarillo",D:"Morado"};
-const DECKS={"A1-3":"https://www.canva.com/d/2C3jQar_XX-BEU7","A1-4":"https://www.canva.com/d/umXwQoAuyXqA2n-","A2-3":"https://www.canva.com/d/SIAX3vcWOHYdOj0","A2-4":"https://www.canva.com/d/Oy8fOQzfojI3zjw","B1-3":"https://www.canva.com/d/snYzHqKafk3omWf","B1-4":"https://www.canva.com/d/tLssADY4XdT-1ty","B1+-4":"https://www.canva.com/d/0ptzEYhu3_uPOk4","B1+-3":"https://www.canva.com/d/0ptzEYhu3_uPOk4"};
-const DECKNOTE={"B1+-3":"La presentación B1+ es de 4 roles: en este set usen solo los roles rojo, azul y amarillo (A, B y C)."};
+const DECKS={"A1-3":"A1_3_roles-2.pdf","A1-4":"A1_4_roles-2.pdf","A2-3":"A2_3_roles-2.pdf","A2-4":"A2_4_roles-2.pdf","B1-3":"B1_3_roles-2.pdf","B1-4":"B1_4_roles-2.pdf","B1+-4":"B1plus_4_roles-2.pdf","B1+-3":"B1plus_3_roles-2.pdf","B2":"B2_4_roles-2.pdf"};
+const DECKNOTE={"B1+-3":"Versión de 3 roles: rojo, azul y amarillo."};
 const LVORD=["A1","A2","B1","B1+","B2"];
 function levelOf(s){const c={};s.groups.forEach(g=>{const l=g.lv.replace(/\.\d+$/,"");c[l]=(c[l]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a]||LVORD.indexOf(a)-LVORD.indexOf(b))[0]}
 function deckLink(s){if(s.special)return "";const k=s.groups.length>=4?4:3;const lv=levelOf(s);const mixed=s.groups.some(g=>g.lv!==s.groups[0].lv);const url=DECKS[lv+"-"+k];
  if(!url)return `<div class="note">Presentación ${lv} · ${k} roles: aún no está en Canva. Consulta con la coordinación.</div>`;
  const dn=DECKNOTE[lv+"-"+k];
- return `<a class="deck" href="${url}" target="_blank" rel="noopener">Abrir presentación ${lv} · ${k} roles${mixed?" <small>(set de niveles mixtos: confirma)</small>":""}</a>${dn?`<div class="note">${dn}</div>`:""}`}
+ return `<a class="deck" href="${url}" target="_blank" rel="noopener">Abrir presentación ${lv} · ${k} roles${mixed?" <small>(set de niveles mixtos: confirma)</small>":""}</a>${s.groups.some(g=>g.lv==="B2")?`<a class="deck" href="${DECKS["B2"]}" target="_blank" rel="noopener">Abrir presentación B2 · 4 roles <small>(para el grupo B2 del set)</small></a>`:""}${dn?`<div class="note">${dn}</div>`:""}`}
 const agenda={};
 SETS.forEach(s=>{
   s.groups.forEach(g=>{(agenda[g.t]=agenda[g.t]||[]).push({s,kind:"own",g})});
