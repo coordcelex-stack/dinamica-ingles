@@ -171,7 +171,7 @@ footer ul{padding-left:20px;margin:6px 0}
   <ul class="plan" aria-label="Plan en seis pasos">
     <li><b>1 · Introduction</b><span>5 min</span><br>Presenta la situación, el objetivo y el rol.</li>
     <li><b>2 · Team roles</b><span>10 min</span><br>Cada salón discute su rol y toma notas.</li>
-    <li><b>3 · Group communication</b><span>45 min</span><br>Dos o tres interacciones con rotación, según la presentación.</li>
+    <li><b>3 · Group communication</b><span>45 min</span><br>Tres interacciones con rotación, según la presentación.</li>
     <li><b>4 · Make decisions</b><span>10 min</span><br>Mesas con todos los roles.</li>
     <li><b>5 · Delegates</b><span>5 min</span><br>Presentan las decisiones finales.</li>
     <li><b>6 · Questions</b><span>10 min</span><br>Los docentes preguntan a mesas y delegados.</li>
@@ -184,12 +184,12 @@ footer ul{padding-left:20px;margin:6px 0}
     <tr><td style="padding:6px"><b>A1 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Morado · Azul + Amarillo</td></tr>
     <tr><td style="padding:6px"><b>A2 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>A2 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Azul · Amarillo + Morado (se mueve la Mitad 1)</td></tr>
-    <tr><td style="padding:6px"><b>B1 · 3 roles</b> (A, B, C)</td><td style="padding:6px">Estaciones: A+B · B+C · C+A</td><td style="padding:6px">Estaciones: A+C · B+A · C+B</td><td style="padding:6px">—</td></tr>
+    <tr><td style="padding:6px"><b>B1 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>B1 · 4 roles</b> (A, B, C, D)</td><td style="padding:6px">A + B · C + D</td><td style="padding:6px">A + C · B + D</td><td style="padding:6px">Todo el equipo (mesas mixtas)</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Amarillo + Azul · Rojo + Morado</td><td style="padding:6px">Morado + Azul · Rojo + Amarillo</td></tr>
    </tbody></table></div>
-  <p class="sub" style="margin-top:8px">Salvo que se indique, se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas). En B1 los roles siguen con letras: A = rojo, B = azul, C = amarillo, D = morado.</p>
+  <p class="sub" style="margin-top:8px">Salvo que se indique, se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas). En B1 de 4 roles siguen con letras: A = rojo, B = azul, C = amarillo, D = morado.</p>
 </section>
 
 <footer>
@@ -316,7 +316,7 @@ const DECKROLES={
  "A1-4":["The Stressed Student","The Friend","The Counselor","The Lifestyle Advisor"],
  "A2-3":["The Art Instructor","The Fitness Trainer","The Student Representative"],
  "A2-4":["The Mindfulness Coach","The Art Instructor","The Fitness Trainer","The Student Representative"],
- "B1-3":["The Main Host (Role A)","The Student in Crisis (Role B)","The Guest Expert (Role C)"],
+ "B1-3":["The Main Host","The Student in Crisis","The Guest Expert"],
  "B1-4":["The Main Host (Role A)","The Student in Crisis (Role B)","The Guest Expert (Role C)","The Wellness Skeptic (Role D)"],
  "B1+-3":["Student Representative","Wellbeing Coordinator","Academic Advisor"],
  "B1+-4":["Student Representative","Wellbeing Coordinator","Academic Advisor","Student Club Organizer"]};
@@ -336,8 +336,9 @@ const PLANS={
  "A2-4":[{t:"Interacción 1 · Explore ideas",type:"pairs",pairs:[[0,1],[2,3]],m:1},
          {t:"Interacción 2 · Discuss the benefits",type:"pairs",pairs:[[0,2],[1,3]],m:1},
          {t:"Interacción 3 · Plan the activities",type:"pairs",pairs:[[0,1],[2,3]],m:0,extra:"Ahora se mueve la Mitad 1, para cambiar de compañeros."}],
- "B1-3":[{t:"Interacción 1 · Pre-show soundcheck",type:"stations",src:[1,2,0],extra:"Cada salón es una estación: la Mitad 1 se queda fija y la Mitad 2 se mueve a otra estación."},
-         {t:"Interacción 2 · Angle swap",type:"stations",src:[2,0,1],extra:"La Mitad 1 sigue fija; la Mitad 2 rota a la estación que no ha visitado."}],
+ "B1-3":[{t:"Interacción 1 · Pre-show soundcheck",type:"prep",a:0,b:1,p:2,task:"una lista de 5 estrategias para prevenir el burnout."},
+         {t:"Interacción 2 · Role swap",type:"prep",a:0,b:2,p:1,task:"preguntas para el Guest Expert sobre cómo prevenir el burnout."},
+         {t:"Interacción 3 · Interview",type:"prep",a:1,b:2,p:0,task:"un resumen sobre los síntomas del burnout."}],
  "B1-4":[{t:"Interacción 1 · Pre-show soundcheck",type:"pairs",pairs:[[0,1],[2,3]],m:1},
          {t:"Interacción 2 · Angle swap",type:"pairs",pairs:[[0,2],[1,3]],m:1},
          {t:"Interacción 3 · Live podcast debate (full team)",type:"mix",shift:1}],
@@ -350,7 +351,7 @@ const PLANS={
 const PAIRTXT=(pairs)=>pairs.map(([x,y])=>LN(x)+" + "+LN(y)).join(" y ");
 function rotRender(){
  const s=rotSets[+sel.value],k=s.groups.length,rooms=s.groups.map(g=>g.a);
- const key=levelOf(s)+"-"+k; SHOWLETTER=key.startsWith("B1-"); const plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
+ const key=levelOf(s)+"-"+k; SHOWLETTER=key==="B1-4"; const plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
  const H=counts.map(halves);
  const mixed=new Set(s.groups.map(g=>g.lv)).size>1;
  let h=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}${SHOWLETTER?" ("+g.rol+")":""}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
