@@ -117,6 +117,12 @@ footer ul{padding-left:20px;margin:6px 0}
 .two ol{margin:0;padding-left:20px;font-size:15px}
 @media (max-width:560px){.task{grid-template-columns:72px minmax(0,1fr)}.rolebar .big{font-size:34px}.rolebar .cname{font-size:15px}.block{grid-template-columns:1fr}.gcell{min-width:0;flex:1 1 45%}}
 @media (prefers-reduced-motion:no-preference){.task{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.rolesbanner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border-radius:12px;border:2px solid currentColor}
+.rolesbanner .big{font-weight:800;font-size:1.25rem;letter-spacing:.04em;padding:4px 12px;border-radius:8px;color:#fff}
+.rolesbanner.r3{color:#0f6e56}.rolesbanner.r3 .big{background:#0f6e56}
+.rolesbanner.r4{color:#6b3fa0}.rolesbanner.r4 .big{background:#6b3fa0}
+.kind.roles{margin-left:6px;color:#fff}.kind.roles.r3{background:#0f6e56}.kind.roles.r4{background:#6b3fa0}
+@media (prefers-color-scheme:dark){.rolesbanner.r3{color:#5dcaa5}.rolesbanner.r4{color:#c3a6ec}}
 </style>
 </head>
 <body>
@@ -183,13 +189,13 @@ footer ul{padding-left:20px;margin:6px 0}
     <tr><td style="padding:6px"><b>A1 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>A1 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Morado · Azul + Amarillo</td></tr>
     <tr><td style="padding:6px"><b>A2 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
-    <tr><td style="padding:6px"><b>A2 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Azul · Amarillo + Morado (se mueve la Mitad 1)</td></tr>
+    <tr><td style="padding:6px"><b>A2 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Amarillo + Morado · Rojo + Azul</td></tr>
     <tr><td style="padding:6px"><b>B1 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>B1 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Morado · Azul + Amarillo</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Amarillo + Azul · Rojo + Morado</td><td style="padding:6px">Morado + Azul · Rojo + Amarillo</td></tr>
    </tbody></table></div>
-  <p class="sub" style="margin-top:8px">Salvo que se indique, se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas).</p>
+  <p class="sub" style="margin-top:8px">En cada interacción se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas).</p>
 </section>
 
 <footer>
@@ -239,7 +245,7 @@ function renderMe(name){
     const where=own?`<p class="line">Tu grupo <b>${esc(it.g.g)}</b> (${esc(it.g.lv)}) · <span class="aula">Aula ${esc(it.g.a)}</span></p>`
                    :`<p class="line">Acompañas al set de ${n} grupos (${esc(s.lv)}) · <span class="aula">Aula ${esc(s.groups[0].a)}${n>1?'–'+esc(s.groups[n-1].a):''}</span></p>`;
     h+=`<article class="task">${bar}<div class="tbody">
-      <div><span class="when">${esc(s.day)}, ${esc(s.dyn)}</span><span class="kind ${own?'own':'sup'}">${own?'Con tu grupo':'Apoyo'}</span></div>
+      <div><span class="when">${esc(s.day)}, ${esc(s.dyn)}</span><span class="kind ${own?'own':'sup'}">${own?'Con tu grupo':'Apoyo'}</span>${(!s.special&&s.groups.length>=3)?`<span class="kind roles r${s.groups.length>=4?4:3}">${s.groups.length>=4?4:3} roles</span>`:""}</div>
       ${where}
       <div class="mates" aria-label="Grupos del set">${chips(s)}</div>
       ${s.special?`<div class="note">${esc(s.special)}</div>`:''}
@@ -304,7 +310,7 @@ function halves(n){const h=Math.ceil(n/2);return[[1,h],[h+1,n]]}
 function parts(n,k){const out=[];let s=1;for(let i=0;i<k;i++){const size=Math.floor(n/k)+(i<n%k?1:0);out.push([s,s+size-1]);s+=size}return out}
 const rotSets=SETS.filter(s=>!s.special&&s.groups.length>=3);
 const sel=document.getElementById("rotset");
-sel.innerHTML=rotSets.map((s,i)=>`<option value="${i}">${esc(s.day)}, ${esc(s.slot||s.dyn)} · ${esc(s.lv)} · ${s.groups.length} roles · ${s.groups.map(g=>g.g).join(", ")}</option>`).join("");
+sel.innerHTML=[3,4].map(k=>`<optgroup label="Sets de ${k} roles">`+rotSets.map((s,i)=>s.groups.length===k?`<option value="${i}">${esc(s.day)}, ${esc(s.slot||s.dyn)} · ${esc(s.lv)} · ${k} roles · ${s.groups.map(g=>g.g).join(", ")}</option>`:"").join("")+`</optgroup>`).join("");
 let counts=[];
 function rotInputs(){const s=rotSets[+sel.value];counts=s.groups.map(g=>g.n||16);
  document.getElementById("rotin").innerHTML=s.groups.map((g,i)=>`<label class="r${g.rol}">${CN[g.rol]} · ${esc(g.g)} · salón ${esc(g.a)}<span>Presentes</span><input type="number" min="2" max="45" step="1" value="${counts[i]}" data-i="${i}" aria-label="Estudiantes presentes en ${esc(g.g)}"></label>`).join("");
@@ -335,7 +341,7 @@ const PLANS={
          {t:"Interacción 3 · Plan the activities",type:"prep",a:1,b:2,p:0,task:"2 talleres creativos: espacio, materiales, horario y frecuencia. Los presenta en la decisión."}],
  "A2-4":[{t:"Interacción 1 · Explore ideas",type:"pairs",pairs:[[0,1],[2,3]],m:1},
          {t:"Interacción 2 · Discuss the benefits",type:"pairs",pairs:[[0,2],[1,3]],m:1},
-         {t:"Interacción 3 · Plan the activities",type:"pairs",pairs:[[0,1],[2,3]],m:0,extra:"Ahora se mueve la Mitad 1, para cambiar de compañeros."}],
+         {t:"Interacción 3 · Plan the activities",type:"pairs",pairs:[[2,3],[0,1]],m:1}],
  "B1-3":[{t:"Interacción 1 · Pre-show soundcheck",type:"prep",a:0,b:1,p:2,task:"una lista de 5 estrategias para prevenir el burnout."},
          {t:"Interacción 2 · Role swap",type:"prep",a:0,b:2,p:1,task:"preguntas para el Guest Expert sobre cómo prevenir el burnout."},
          {t:"Interacción 3 · Interview",type:"prep",a:1,b:2,p:0,task:"un resumen sobre los síntomas del burnout."}],
@@ -354,7 +360,8 @@ function rotRender(){
  const key=levelOf(s)+"-"+k; SHOWLETTER=false; const plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
  const H=counts.map(halves);
  const mixed=new Set(s.groups.map(g=>g.lv)).size>1;
- let h=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}${SHOWLETTER?" ("+g.rol+")":""}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
+ let h=`<div class="rolesbanner r${k}"><span class="big">${k} ROLES</span><span>Presentación <b>${esc(key.split("-")[0])} · ${k} roles</b> · ${k===3?"en cada interacción conversan 2 roles y el tercero se queda a preparar":"en cada interacción conversan 2 parejas al mismo tiempo"}</span></div>`;
+ h+=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}${SHOWLETTER?" ("+g.rol+")":""}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
  h+=`<div class="note">Rotación según la presentación <b>${esc(key.replace("-"," · "))} roles</b>.${mixed?` Set con niveles mixtos (${esc(s.lv)}).`:""}</div>`;
  if(!plan){h+=`<div class="note">No hay presentación para este set (${esc(key)}).</div>`;document.getElementById("rotout").innerHTML=h;return}
  h+=`<div class="phase"><h3>Inicio · pasos 1 y 2</h3><p>Todos en su salón. Mitad 1 = primeros números; Mitad 2 = el resto.</p></div><div class="rooms">`;
