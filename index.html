@@ -213,7 +213,7 @@ const SETS=[{"day": "Lunes 30 nov", "block": "07:00", "slot": "07:00-08:30", "dy
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const CN={A:"Rojo",B:"Azul",C:"Amarillo",D:"Morado"};
-const DECKS={"A1-3":"A1_3_roles-2.pdf","A1-4":"A1_4_roles-2.pdf","A2-3":"A2_3_roles-2.pdf","A2-4":"A2_4_roles-2.pdf","B1-3":"B1_3_roles-2.pdf","B1-4":"B1_4_roles-2.pdf","B1+-4":"B1plus_4_roles-2.pdf","B1+-3":"B1plus_3_roles-2.pdf","B2":"B2_4_roles-2.pdf"};
+const DECKS={"A1-3":"A1_3_roles-2.pdf?v=8","A1-4":"A1_4_roles-2.pdf?v=8","A2-3":"A2_3_roles-2.pdf?v=8","A2-4":"A2_4_roles-2.pdf?v=8","B1-3":"B1_3_roles-2.pdf?v=8","B1-4":"B1_4_roles-2.pdf?v=8","B1+-4":"B1plus_4_roles-2.pdf?v=8","B1+-3":"B1plus_3_roles-2.pdf?v=8","B2":"B2_4_roles-2.pdf?v=8"};
 const DECKNOTE={"B1+-3":"Versión de 3 roles: rojo, azul y amarillo."};
 const LVORD=["A1","A2","B1","B1+","B2"];
 function levelOf(s){const c={};s.groups.forEach(g=>{const l=g.lv.replace(/\.\d+$/,"");c[l]=(c[l]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a]||LVORD.indexOf(a)-LVORD.indexOf(b))[0]}
