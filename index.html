@@ -308,41 +308,81 @@ function rotInputs(){const s=rotSets[+sel.value];counts=s.groups.map(g=>g.n||16)
  document.querySelectorAll("#rotin input").forEach(inp=>inp.oninput=()=>{const v=Math.round(+inp.value);if(v>=2&&v<=45){counts[+inp.dataset.i]=v;rotRender()}});
  rotRender()}
 function chip(r,a,b,txt){return `<div class="row"><span class="chip r${L[r]}"><b>${LN(r)} ${rng(a,b)}</b></span><span class="tag">${txt}</span></div>`}
+const DECKROLES={
+ "A1-3":["The Stressed Student","The Friend","The Counselor"],
+ "A1-4":["The Stressed Student","The Friend","The Counselor","The Lifestyle Advisor"],
+ "A2-3":["The Art Instructor","The Fitness Trainer","The Student Representative"],
+ "A2-4":["The Mindfulness Coach","The Art Instructor","The Fitness Trainer","The Student Representative"],
+ "B1-3":["The Main Host (Role A)","The Student in Crisis (Role B)","The Guest Expert (Role C)"],
+ "B1-4":["The Main Host (Role A)","The Student in Crisis (Role B)","The Guest Expert (Role C)","The Wellness Skeptic (Role D)"],
+ "B1+-3":["Student Representative","Wellbeing Coordinator","Academic Advisor"],
+ "B1+-4":["Student Representative","Wellbeing Coordinator","Academic Advisor","Student Club Organizer"]};
+/* Rotation plan per deck, matching each presentation's interaction slides.
+   Phase types: pairs (two pairs talk; half m moves), prep (two roles talk, third prepares),
+   stations (each room keeps its fixed half; the moving half of role src[r] comes in), mix (all roles at mixed tables). */
+const PLANS={
+ "A1-3":[{t:"Interacción 1 · First talk",type:"prep",a:0,b:1,p:2,task:"3 healthy habits y 2 rules."},
+         {t:"Interacción 2 · Role swap",type:"prep",a:0,b:2,p:1,task:"3 relaxing places on campus."},
+         {t:"Interacción 3 · Planning talk",type:"prep",a:1,b:2,p:0,task:"a daily routine for next week."}],
+ "A1-4":[{t:"Interacción 1 · First talk",type:"pairs",pairs:[[0,1],[2,3]],m:1},
+         {t:"Interacción 2 · Role swap",type:"pairs",pairs:[[0,2],[1,3]],m:1},
+         {t:"Interacción 3 · Final plan",type:"pairs",pairs:[[0,3],[1,2]],m:1}],
+ "A2-3":[{t:"Interacción 1 · Explore ideas",type:"prep",a:0,b:1,p:2,task:"mini survey: 5 preguntas sobre necesidades y top 3 de intereses. La usa en la Interacción 2."},
+         {t:"Interacción 2 · Discuss the benefits",type:"prep",a:0,b:2,p:1,task:"tarjeta de beneficios: 3 actividades físicas y cómo reducen el estrés. La usa en la Interacción 3."},
+         {t:"Interacción 3 · Plan the activities",type:"prep",a:1,b:2,p:0,task:"2 talleres creativos: espacio, materiales, horario y frecuencia. Los presenta en la decisión."}],
+ "A2-4":[{t:"Interacción 1 · Explore ideas",type:"pairs",pairs:[[0,1],[2,3]],m:1},
+         {t:"Interacción 2 · Discuss the benefits",type:"pairs",pairs:[[0,2],[1,3]],m:1},
+         {t:"Interacción 3 · Plan the activities",type:"pairs",pairs:[[0,1],[2,3]],m:0,extra:"Ahora se mueve la Mitad 1, para cambiar de compañeros."}],
+ "B1-3":[{t:"Interacción 1 · Pre-show soundcheck",type:"stations",src:[1,2,0],extra:"Cada salón es una estación: la Mitad 1 se queda fija y la Mitad 2 se mueve a otra estación."},
+         {t:"Interacción 2 · Angle swap",type:"stations",src:[2,0,1],extra:"La Mitad 1 sigue fija; la Mitad 2 rota a la estación que no ha visitado."}],
+ "B1-4":[{t:"Interacción 1 · Pre-show soundcheck",type:"pairs",pairs:[[0,1],[2,3]],m:1},
+         {t:"Interacción 2 · Angle swap",type:"pairs",pairs:[[0,2],[1,3]],m:1},
+         {t:"Interacción 3 · Live podcast debate (full team)",type:"mix",shift:1}],
+ "B1+-3":[{t:"First interaction",type:"mix",shift:0,extra:"Los tres roles conversan juntos en mesas mixtas."},
+          {t:"Second interaction",type:"mix",shift:1,extra:"Mesas mixtas nuevas: cada parte cambia de salón para tener otros compañeros."}],
+ "B1+-4":[{t:"First interaction",type:"pairs",pairs:[[0,1],[2,3]],m:1},
+          {t:"Second interaction",type:"pairs",pairs:[[2,1],[0,3]],m:1},
+          {t:"Third interaction",type:"pairs",pairs:[[3,1],[0,2]],m:1}]};
+const PAIRTXT=(pairs)=>pairs.map(([x,y])=>LN(x)+" + "+LN(y)).join(" y ");
 function rotRender(){
  const s=rotSets[+sel.value],k=s.groups.length,rooms=s.groups.map(g=>g.a);
+ const key=levelOf(s)+"-"+k, plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
  const H=counts.map(halves);
- const names=k===4?ROLES4:ROLES3;
  const mixed=new Set(s.groups.map(g=>g.lv)).size>1;
  let h=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
- if(mixed)h+=`<div class="note">Set con niveles mixtos (${esc(s.lv)}). Confirma qué presentación usa.</div>`;
+ h+=`<div class="note">Rotación según la presentación <b>${esc(key.replace("-"," · "))} roles</b>.${mixed?` Set con niveles mixtos (${esc(s.lv)}).`:""}</div>`;
+ if(!plan){h+=`<div class="note">No hay presentación para este set (${esc(key)}).</div>`;document.getElementById("rotout").innerHTML=h;return}
  h+=`<div class="phase"><h3>Inicio · pasos 1 y 2</h3><p>Todos en su salón. Mitad 1 = primeros números; Mitad 2 = el resto.</p></div><div class="rooms">`;
  s.groups.forEach((g,i)=>{h+=`<div class="room"><h4>Salón ${esc(g.a)}</h4>${chip(i,1,counts[i],"todo el salón")}<div class="tot">Mitad 1: ${rng(...H[i][0])} · Mitad 2: ${rng(...H[i][1])}</div></div>`});
  h+=`</div>`;
- let phases;
- if(k===4){
-  const sw=(pairs,m)=>{const src={};pairs.forEach(([x,y])=>{src[x]=y;src[y]=x});return [0,1,2,3].map(r=>({stay:[r,...H[r][1-m]],come:[src[r],...H[src[r]][m]],go:[r,...H[r][m],src[r]]}))};
-  phases=[["Interacción 1","Rojo + Azul y Amarillo + Morado. Se mueve la Mitad 2.",sw([[0,1],[2,3]],1)],
-          ["Interacción 2","Rojo + Amarillo y Azul + Morado. Se mueve la Mitad 2.",sw([[0,2],[1,3]],1)],
-          ["Interacción 3","Rojo + Azul y Amarillo + Morado. Ahora se mueve la Mitad 1, para cambiar de compañeros.",sw([[0,1],[2,3]],0)]];
- }else{
-  const P3=["Plan de 2 talleres creativos: espacio, materiales, horario y frecuencia. Lo presentan en la decisión final.","Tarjeta de beneficios: 3 actividades físicas y cómo reducen el estrés y mejoran el ánimo. La usan en la Interacción 3.","Mini encuesta: 5 preguntas sobre lo que necesitan los estudiantes y su top 3 de intereses. La usan en la Interacción 2."];
-  const pr=(a,b,p)=>[0,1,2].map(r=>r===p?{prep:(s.a2?P3[p]:"hace la tarea de la Preparation station que indica la presentación.")}:(r===a?{stay:[a,...H[a][0]],come:[b,...H[b][1]],go:[a,...H[a][1],b]}:{stay:[b,...H[b][0]],come:[a,...H[a][1]],go:[b,...H[b][1],a]}));
-  phases=[["Interacción 1","Conversan Rojo + Azul: se intercambia la Mitad 2. Amarillo se queda completo y prepara.",pr(0,1,2)],
-          ["Interacción 2","Conversan Rojo + Amarillo: se intercambia la Mitad 2. Azul se queda completo y prepara.",pr(0,2,1)],
-          ["Interacción 3","Conversan Azul + Amarillo: se intercambia la Mitad 2. Rojo se queda completo y prepara.",pr(1,2,0)]];
- }
- phases.forEach(([t,d,rs])=>{
-  h+=`<div class="phase"><h3>${t}</h3><p>${d} Al terminar, cada quien regresa a su salón.</p></div><div class="rooms">`;
-  rs.forEach((x,i)=>{if(x.prep){h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(i,1,counts[i],"todo el rol se queda")}<div class="note">Estación de preparación: ${esc(x.prep)}</div><div class="tot">Total aquí: ${counts[i]}</div></div>`;return}const n=(x.stay[2]-x.stay[1]+1)+(x.come[2]-x.come[1]+1);
-   h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(x.stay[0],x.stay[1],x.stay[2],"se quedan")}${chip(x.come[0],x.come[1],x.come[2],"llegan del salón "+esc(rooms[x.come[0]]))}<div class="tot">Salen: ${LN(i)} ${rng(x.go[1],x.go[2])} → salón ${esc(rooms[x.go[3]])} · Total aquí: ${n}</div></div>`});
-  h+=`</div>`});
  const P=counts.map(n=>parts(n,k));
- h+=`<div class="phase"><h3>Decisión final · todos los roles</h3><p>Cada salón recibe una parte de cada rol y forma mesas mixtas. Delegados y preguntas en ese mismo salón.</p></div><div class="rooms">`;
- rooms.forEach((a,i)=>{let tot=0;h+=`<div class="room"><h4>Salón ${esc(a)}</h4>`;
-  for(let r=0;r<k;r++){const[p,q]=P[r][i];tot+=Math.max(0,q-p+1);h+=chip(r,p,q,r===i?"se quedan":"llegan")}
-  h+=`<div class="tot">Total aquí: ${tot}</div></div>`});
- h+=`</div>`;
- if(k===3)h+=`<div class="note" style="margin-top:14px">En los tríos, cada par de roles conversa una sola vez y el rol que prepara usa su producto en la ronda siguiente.</div>`;
+ const mixRooms=(shift,title,desc)=>{let o=`<div class="phase"><h3>${title}</h3><p>${desc}</p></div><div class="rooms">`;
+  rooms.forEach((a,i)=>{let tot=0;o+=`<div class="room"><h4>Salón ${esc(a)}</h4>`;
+   for(let r=0;r<k;r++){const idx=(i+r*shift)%k;const[p,q]=P[r][idx];tot+=Math.max(0,q-p+1);
+    o+=chip(r,p,q,r===i?"se quedan":"llegan del salón "+esc(rooms[r]))}
+   o+=`<div class="tot">Total aquí: ${tot}</div></div>`});
+  return o+`</div>`};
+ plan.forEach(ph=>{
+  if(ph.type==="mix"){h+=mixRooms(ph.shift,ph.t,(ph.extra?ph.extra+" ":"")+"Cada salón recibe una parte de cada rol. Al terminar, cada quien regresa a su salón.");return}
+  let d="",rs;
+  if(ph.type==="pairs"){
+   const src={};ph.pairs.forEach(([x,y])=>{src[x]=y;src[y]=x});const m=ph.m;
+   d=`Conversan ${PAIRTXT(ph.pairs)}. Se intercambia la Mitad ${m+1}. ${ph.extra||""}`;
+   rs=[...Array(k).keys()].map(r=>({stay:[r,...H[r][1-m]],come:[src[r],...H[src[r]][m]],go:[r,...H[r][m],src[r]]}));
+  }else if(ph.type==="prep"){
+   const{a,b,p}=ph;d=`Conversan ${LN(a)} + ${LN(b)}: se intercambia la Mitad 2. ${LN(p)} se queda completo y prepara.`;
+   rs=[0,1,2].map(r=>r===p?{prep:ph.task}:(r===a?{stay:[a,...H[a][0]],come:[b,...H[b][1]],go:[a,...H[a][1],b]}:{stay:[b,...H[b][0]],come:[a,...H[a][1]],go:[b,...H[b][1],a]}));
+  }else if(ph.type==="stations"){
+   const src=ph.src, dst={};src.forEach((from,to)=>dst[from]=to);
+   d=`${ph.extra} `+src.map((from,to)=>`Salón ${esc(rooms[to])}: ${LN(to)} fijo + ${LN(from)}`).join(" · ")+".";
+   rs=src.map((from,to)=>({stay:[to,...H[to][0]],come:[from,...H[from][1]],go:[to,...H[to][1],dst[to]]}));
+  }
+  h+=`<div class="phase"><h3>${ph.t}</h3><p>${d} Al terminar, cada quien regresa a su salón.</p></div><div class="rooms">`;
+  rs.forEach((x,i)=>{if(x.prep){h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(i,1,counts[i],"todo el rol se queda")}<div class="note">Estación de preparación: ${esc(x.prep)}</div><div class="tot">Total aquí: ${counts[i]}</div></div>`;return}
+   const tot=Math.max(0,x.stay[2]-x.stay[1]+1)+Math.max(0,x.come[2]-x.come[1]+1);
+   h+=`<div class="room"><h4>Salón ${esc(rooms[i])}</h4>${chip(x.stay[0],x.stay[1],x.stay[2],"se quedan")}${chip(x.come[0],x.come[1],x.come[2],"llegan del salón "+esc(rooms[x.come[0]]))}<div class="tot">Salen: ${LN(i)} ${rng(x.go[1],x.go[2])} → salón ${esc(rooms[x.go[3]])} · Total aquí: ${tot}</div></div>`});
+  h+=`</div>`});
+ h+=mixRooms(0,"Decisión final · todos los roles","Cada salón recibe una parte de cada rol y forma mesas mixtas. Delegados y preguntas en ese mismo salón.");
  h+=`<p style="margin-top:16px"><button class="ghost" onclick="window.print()">Imprimir esta rotación</button></p>`;
  document.getElementById("rotout").innerHTML=h}
 sel.onchange=rotInputs;rotInputs();
