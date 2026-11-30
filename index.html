@@ -164,7 +164,7 @@ footer ul{padding-left:20px;margin:6px 0}
   <h3 id="h-steps">Qué hacer el día de la dinámica</h3>
   <ol>
     <li>Si tu grupo asiste ese día, estás <b>con tu grupo</b> en el salón indicado. Si no, acompañas como <b>apoyo</b> al set que te toca.</li>
-    <li>Cada salón es un <b>rol de color</b>: rojo, azul, amarillo o morado. En las presentaciones aparecen como Role A (rojo), B (azul), C (amarillo) y D (morado). Al inicio, numera a los estudiantes presentes del 1 al total y divide en <b>Mitad 1</b> (primeros números) y <b>Mitad 2</b> (el resto).</li>
+    <li>Cada salón es un <b>rol de color</b>: rojo, azul, amarillo o morado. Al inicio, numera a los estudiantes presentes del 1 al total y divide en <b>Mitad 1</b> (primeros números) y <b>Mitad 2</b> (el resto).</li>
     <li>En <b>Mi agenda</b>, en cada bloque con tu grupo, abre y proyecta la presentación de tu set y sigue el plan de seis pasos. La pestaña <b>Rotaciones</b> te dice qué números se mueven y a qué salón.</li>
     <li>Al terminar cada interacción, quien se movió regresa a su salón.</li>
   </ol>
@@ -185,11 +185,11 @@ footer ul{padding-left:20px;margin:6px 0}
     <tr><td style="padding:6px"><b>A2 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>A2 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Azul · Amarillo + Morado (se mueve la Mitad 1)</td></tr>
     <tr><td style="padding:6px"><b>B1 · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
-    <tr><td style="padding:6px"><b>B1 · 4 roles</b> (A, B, C, D)</td><td style="padding:6px">A + B · C + D</td><td style="padding:6px">A + C · B + D</td><td style="padding:6px">Todo el equipo (mesas mixtas)</td></tr>
+    <tr><td style="padding:6px"><b>B1 · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Rojo + Amarillo · Azul + Morado</td><td style="padding:6px">Rojo + Morado · Azul + Amarillo</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 3 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo prepara</td><td style="padding:6px">Rojo + Amarillo · Azul prepara</td><td style="padding:6px">Azul + Amarillo · Rojo prepara</td></tr>
     <tr><td style="padding:6px"><b>B1+ · 4 roles</b></td><td style="padding:6px">Rojo + Azul · Amarillo + Morado</td><td style="padding:6px">Amarillo + Azul · Rojo + Morado</td><td style="padding:6px">Morado + Azul · Rojo + Amarillo</td></tr>
    </tbody></table></div>
-  <p class="sub" style="margin-top:8px">Salvo que se indique, se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas). En B1 de 4 roles siguen con letras: A = rojo, B = azul, C = amarillo, D = morado.</p>
+  <p class="sub" style="margin-top:8px">Salvo que se indique, se intercambia la Mitad 2 y la Mitad 1 se queda. En la decisión, cada rol se reparte en partes iguales, una por salón (mesas mixtas).</p>
 </section>
 
 <footer>
@@ -317,7 +317,7 @@ const DECKROLES={
  "A2-3":["The Art Instructor","The Fitness Trainer","The Student Representative"],
  "A2-4":["The Mindfulness Coach","The Art Instructor","The Fitness Trainer","The Student Representative"],
  "B1-3":["The Main Host","The Student in Crisis","The Guest Expert"],
- "B1-4":["The Main Host (Role A)","The Student in Crisis (Role B)","The Guest Expert (Role C)","The Wellness Skeptic (Role D)"],
+ "B1-4":["The Main Host","The Student in Crisis","The Guest Expert","The Wellness Skeptic"],
  "B1+-3":["Student Representative","Wellbeing Coordinator","Academic Advisor"],
  "B1+-4":["Student Representative","Wellbeing Coordinator","Academic Advisor","Student Club Organizer"]};
 /* Rotation plan per deck, matching each presentation's interaction slides.
@@ -341,7 +341,7 @@ const PLANS={
          {t:"Interacción 3 · Interview",type:"prep",a:1,b:2,p:0,task:"un resumen sobre los síntomas del burnout."}],
  "B1-4":[{t:"Interacción 1 · Pre-show soundcheck",type:"pairs",pairs:[[0,1],[2,3]],m:1},
          {t:"Interacción 2 · Angle swap",type:"pairs",pairs:[[0,2],[1,3]],m:1},
-         {t:"Interacción 3 · Live podcast debate (full team)",type:"mix",shift:1}],
+         {t:"Interacción 3 · Final pairing",type:"pairs",pairs:[[0,3],[1,2]],m:1}],
  "B1+-3":[{t:"First interaction",type:"prep",a:0,b:1,p:2,task:"3 problems that stress students and one solution for each. Lo usa en la Second Interaction."},
           {t:"Second interaction",type:"prep",a:0,b:2,p:1,task:"3 campus support services and how students can access them. Lo usa en la Third Interaction."},
           {t:"Third interaction",type:"prep",a:1,b:2,p:0,task:"the 3 biggest student needs and one final proposal. Lo presenta en la Last Interaction."}],
@@ -351,7 +351,7 @@ const PLANS={
 const PAIRTXT=(pairs)=>pairs.map(([x,y])=>LN(x)+" + "+LN(y)).join(" y ");
 function rotRender(){
  const s=rotSets[+sel.value],k=s.groups.length,rooms=s.groups.map(g=>g.a);
- const key=levelOf(s)+"-"+k; SHOWLETTER=key==="B1-4"; const plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
+ const key=levelOf(s)+"-"+k; SHOWLETTER=false; const plan=PLANS[key], names=DECKROLES[key]||(k===4?ROLES4:ROLES3);
  const H=counts.map(halves);
  const mixed=new Set(s.groups.map(g=>g.lv)).size>1;
  let h=`<div class="legend" style="margin-top:14px">${s.groups.map((g,i)=>`<span class="chip r${g.rol}"><b>${CN[g.rol]}${SHOWLETTER?" ("+g.rol+")":""}</b> ${names[i]} · salón ${esc(g.a)}</span>`).join("")}</div>`;
